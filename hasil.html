@@ -74,6 +74,10 @@ textarea:focus-visible{outline:2px solid rgba(232,64,127,.4);outline-offset:6px}
 .act.no{background:#FFE3ED;color:var(--rose-deep)}
 .act:disabled{opacity:.5;cursor:not-allowed}
 .ask{font-weight:800;font-size:.88rem;margin-right:2px}
+.remember{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:.92rem;font-weight:700;color:var(--berry);cursor:pointer}
+.remember input{width:20px;height:20px;accent-color:var(--rose-deep)}
+.notifbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px 14px;border-radius:14px;background:#FFE3ED;font-size:.86rem;font-weight:700;line-height:1.35}
+.notifbar .pill{background:var(--rose-deep);color:#fff}
 .live{margin:2px 0 0;font-size:.76rem;color:var(--mauve)}
 .toast{min-height:1.3em;margin:-6px 0 14px;text-align:center;font-size:.88rem;font-weight:700}
 .ok{color:#18794E}
@@ -101,14 +105,20 @@ textarea:focus-visible{outline:2px solid rgba(232,64,127,.4);outline-offset:6px}
       <label for="key">Password</label>
       <input id="key" type="password" autocomplete="current-password" placeholder="password admin">
     </div>
+    <label class="remember"><input type="checkbox" id="remember" checked> Ingat di HP ini</label>
     <button class="btn" id="enter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg><span>Buka pesan</span></button>
     <div id="status" role="status" aria-live="polite"></div>
+    <p class="fine">Password tersimpan di HP ini sampai kamu menekan Keluar.</p>
   </section>
 
   <section id="panel" hidden>
     <div class="bar">
       <div><p class="total" id="total"></p><p class="live" id="live"></p></div>
       <button class="pill" id="refresh" type="button">Muat ulang</button>
+    </div>
+    <div class="notifbar" id="notifbar" hidden>
+      <span>Aktifkan notifikasi supaya tahu saat ada menfess baru.</span>
+      <button class="pill" id="notif" type="button">Aktifkan</button>
     </div>
     <input class="search" id="q" type="search" placeholder="Cari nama atau isi pesan" aria-label="Cari menfess">
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -363,28 +373,66 @@ async function downloadImage(m) {
 }
 
 let sig = "", timer = null, busy = false;
-const EVERY = 15000; // muat ulang otomatis tiap 15 detik
+let known = null, unseen = 0;       // known = id menfess yang sudah terlihat
+const EVERY = 15000;                // muat ulang otomatis tiap 15 detik
+const TITLE = "Kotak Menfess";
+
+// service worker (dibutuhkan agar notifikasi jalan di HP)
+const swReady = ("serviceWorker" in navigator)
+  ? navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null)
+  : Promise.resolve(null);
 
 function stamp() {
   $("live").textContent = "Diperbarui otomatis, terakhir " +
     new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 }
 
+function updateNotifBar() {
+  swReady.then(reg => {
+    $("notifbar").hidden = !(reg && "Notification" in window && Notification.permission === "default");
+  });
+}
+
+async function showNotif(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const reg = await swReady;
+  if (!reg) return;
+  try {
+    await reg.showNotification(title, { body: body, tag: "menfess", renotify: true, vibrate: [150, 80, 150] });
+  } catch (e) {}
+}
+
+function announce(fresh) {
+  const n = fresh.length;
+  if (document.hidden) {
+    unseen += n;
+    document.title = "(" + unseen + ") " + TITLE;
+    showNotif("💌 Menfess baru",
+      n > 1 ? n + " menfess baru masuk" : "Untuk " + fresh[0].to + ": " + fresh[0].msg.slice(0, 100));
+  } else {
+    note(n + " menfess baru masuk.", "ok");
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  }
+}
+
 async function load(auto) {
   const r = await fetch(SCRIPT_URL + "?key=" + encodeURIComponent(adminKey));
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "gagal");
+  const fresh = known ? j.data.filter(x => !known.has(x.id)) : [];
+  known = new Set(j.data.map(x => x.id));
   const ns = j.data.map(x => x.id).join(",");
   stamp();
   if (auto && ns === sig) return; // tidak ada perubahan, tidak perlu menggambar ulang
   items = j.data;
   sig = ns;
   render();
+  if (fresh.length) announce(fresh);
 }
 
 async function tick() {
-  // lewati jika tab tersembunyi, belum login, sedang memuat, atau sedang konfirmasi hapus
-  if (document.hidden || !adminKey || busy || document.querySelector(".ask")) return;
+  // lewati jika belum login, sedang memuat, atau sedang konfirmasi hapus
+  if (!adminKey || busy || document.querySelector(".ask")) return;
   busy = true;
   try { await load(true); } catch (e) {}
   busy = false;
@@ -392,7 +440,9 @@ async function tick() {
 
 function startAuto() { stopAuto(); timer = setInterval(tick, EVERY); }
 function stopAuto() { if (timer) clearInterval(timer); timer = null; }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { unseen = 0; document.title = TITLE; tick(); }
+});
 
 $("enter").addEventListener("click", async () => {
   if (!SCRIPT_URL) return st("SCRIPT_URL belum diisi.", "err");
@@ -406,7 +456,12 @@ $("enter").addEventListener("click", async () => {
     $("login").hidden = true;
     $("panel").hidden = false;
     st("");
+    try {
+      if ($("remember").checked) localStorage.setItem("mf_admin", adminKey);
+      else localStorage.removeItem("mf_admin");
+    } catch (e2) {}
     startAuto();
+    updateNotifBar();
   } catch (e) {
     adminKey = "";
     st(e.message === "unauthorized" ? "Password salah." : "Gagal memuat. Coba lagi.", "err");
@@ -420,13 +475,56 @@ $("refresh").addEventListener("click", () => load().catch(() => {
 $("q").addEventListener("input", render);
 $("logout").addEventListener("click", () => {
   stopAuto();
-  adminKey = ""; items = []; sig = "";
+  try { localStorage.removeItem("mf_admin"); } catch (e) {}
+  adminKey = ""; items = []; sig = ""; known = null; unseen = 0; document.title = TITLE;
   $("key").value = ""; $("q").value = "";
   $("panel").hidden = true;
   $("login").hidden = false;
   $("wall").replaceChildren();
 });
+$("notif").addEventListener("click", async () => {
+  try {
+    const p = await Notification.requestPermission();
+    updateNotifBar();
+    if (p === "granted") {
+      note("Notifikasi aktif.", "ok");
+      showNotif("Notifikasi aktif", "Kamu akan diberi tahu saat ada menfess baru.");
+    } else {
+      note("Notifikasi tidak diizinkan. Ubah di pengaturan situs browser.", "err");
+    }
+  } catch (e) {
+    note("Browser ini tidak mendukung notifikasi.", "err");
+  }
+});
+
+// masuk otomatis kalau password sudah tersimpan di HP ini
+async function autoLogin() {
+  let k = "";
+  try { k = localStorage.getItem("mf_admin") || ""; } catch (e) {}
+  if (!k || !SCRIPT_URL) return;
+  adminKey = k;
+  $("login").hidden = true;
+  $("panel").hidden = false;
+  $("wall").replaceChildren(el("div", "empty", "Memuat..."));
+  try {
+    await load();
+    startAuto();
+    updateNotifBar();
+  } catch (e) {
+    adminKey = "";
+    $("panel").hidden = true;
+    $("login").hidden = false;
+    if (e.message === "unauthorized") {
+      try { localStorage.removeItem("mf_admin"); } catch (e2) {}
+      st("Password berubah, masuk lagi ya.", "err");
+    } else {
+      st("Gagal memuat. Coba lagi.", "err");
+    }
+  }
+}
+
 $("key").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
+autoLogin();
 </script>
 </body>
 </html>
