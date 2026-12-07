@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotak Menfess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Serif+Display&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blush:#FFEEF4;--petal:#FFC7DB;--rose:#E8407F;--rose-deep:#C42361;--berry:#4B1632;--mauve:#94607A;--paper:#FFFBFD;--line:#F8D3E1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;padding:30px 16px 52px;color:var(--berry);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(60% 40% at 8% 0%,#FFCFE1 0%,transparent 70%),radial-gradient(50% 40% at 100% 38%,#FFC2D8 0%,transparent 70%),radial-gradient(60% 40% at 0% 100%,#FFD9E7 0%,transparent 70%),var(--blush)}
+:focus-visible{outline:3px solid rgba(232,64,127,.5);outline-offset:3px}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco svg{position:absolute;fill:var(--petal);opacity:.6}
+.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto}
+header{text-align:center;margin-bottom:46px}
+h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:2.8rem;line-height:1;margin:0 0 12px;letter-spacing:-.01em}
+.lead{margin:0 auto;max-width:30ch;color:var(--mauve);font-size:.98rem;line-height:1.5}
+.paper{position:relative;background:var(--paper);border-radius:24px;padding:44px 26px 26px;box-shadow:0 24px 46px -22px rgba(196,35,97,.5),0 2px 6px rgba(196,35,97,.08)}
+.paper::before{content:"";position:absolute;inset:8px;border:1.5px dashed #F6B5CE;border-radius:17px;pointer-events:none}
+.seal{position:absolute;left:50%;top:-28px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#FF7FAD,var(--rose-deep));box-shadow:0 8px 16px -6px rgba(196,35,97,.7),0 0 0 5px var(--paper)}
+.seal svg{width:26px;height:26px;fill:currentColor}
+.row{position:relative;display:flex;align-items:baseline;gap:10px;margin-top:6px;border-bottom:2px solid var(--line);transition:border-color .2s}
+.row:focus-within{border-color:var(--rose)}
+.row label{flex:none;min-width:4.3rem;font-family:"Caveat",cursive;font-size:1.5rem;font-weight:700;color:var(--rose-deep)}
+.row input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:4px 0;font-family:"Caveat",cursive;font-size:1.55rem;color:var(--berry)}
+.row.pass input{font-family:"Nunito",sans-serif;font-size:1.1rem;letter-spacing:.08em}
+::placeholder{color:#CBA0B5;opacity:1}
+textarea{display:block;width:100%;margin-top:14px;border:0;outline:0;resize:none;min-height:204px;padding:0;border-radius:6px;font-family:"Caveat",cursive;font-size:1.5rem;line-height:34px;color:var(--berry);background:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px) local}
+textarea:focus-visible{outline:2px solid rgba(232,64,127,.4);outline-offset:6px}
+.count{margin:8px 0 14px;text-align:right;font-size:.78rem;color:var(--mauve)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:22px;padding:15px;border:0;border-radius:999px;font:800 1.02rem "Nunito",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#D93A78,#B51E55);box-shadow:0 12px 22px -10px rgba(196,35,97,.8);cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.btn.ghost{background:transparent;color:var(--rose-deep);box-shadow:inset 0 0 0 2px var(--rose)}
+#status{min-height:1.3em;margin-top:12px;text-align:center;font-size:.9rem;font-weight:700}
+.err{color:#B3123F}
+.fine{margin:16px 0 0;text-align:center;font-size:.78rem;color:var(--mauve)}
+.hp{position:absolute;left:-9999px;height:0;opacity:0}
+.done{text-align:center;padding:4px 0}
+.done .big{width:92px;height:92px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:#FFE3ED;color:var(--rose-deep);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.done .big svg{width:44px;height:44px;fill:currentColor;animation:beat 1.1s .6s ease-in-out 2}
+.done h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:1.8rem;margin:0 0 8px}
+.done p{margin:0 auto;max-width:28ch;color:var(--mauve);line-height:1.5}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes beat{50%{transform:scale(1.18)}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.total{margin:0;font-weight:800;font-size:1.02rem}
+.pill{flex:none;border:0;border-radius:999px;padding:9px 16px;font:800 .85rem "Nunito",sans-serif;color:var(--rose-deep);background:#FFE3ED;cursor:pointer}
+.search{display:block;width:100%;margin-bottom:20px;border:2px solid var(--line);border-radius:999px;padding:11px 18px;font:600 .95rem "Nunito",sans-serif;color:var(--berry);background:#fff;outline:0}
+.search:focus{border-color:var(--rose)}
+.list{display:grid;gap:22px}
+.item{position:relative;background:#fff;border-radius:16px;padding:20px 18px 14px;box-shadow:0 12px 24px -16px rgba(196,35,97,.6),0 0 0 1.5px var(--line)}
+.item::before{content:"";position:absolute;top:-8px;left:20px;width:48px;height:16px;border-radius:3px;background:rgba(255,166,198,.6);transform:rotate(-3deg)}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-family:"Caveat",cursive;font-weight:700;font-size:1.25rem;line-height:1;padding:5px 12px 6px;border-radius:999px}
+.chip.from{background:#FFE3ED;color:var(--rose-deep)}
+.chip.to{background:var(--rose-deep);color:#fff}
+.msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.time{margin-top:10px;font-size:.76rem;color:var(--mauve)}
+.empty{padding:22px 8px;text-align:center;color:var(--mauve);line-height:1.5}
+.out{display:block;margin:26px auto 0;border:0;background:none;font:700 .88rem "Nunito",sans-serif;color:var(--mauve);text-decoration:underline;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--line)}
+.act{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 15px;font:800 .84rem "Nunito",sans-serif;cursor:pointer}
+.act svg{width:16px;height:16px;fill:currentColor}
+.act.dl{background:linear-gradient(135deg,#D93A78,#B51E55);color:#fff}
+.act.del{background:transparent;color:#B3123F;box-shadow:inset 0 0 0 2px #F3B3C4}
+.act.sure{background:#B3123F;color:#fff}
+.act.no{background:#FFE3ED;color:var(--rose-deep)}
+.act:disabled{opacity:.5;cursor:not-allowed}
+.ask{font-weight:800;font-size:.88rem;margin-right:2px}
+.toast{min-height:1.3em;margin:-6px 0 14px;text-align:center;font-size:.88rem;font-weight:700}
+.ok{color:#18794E}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="h" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol><symbol id="lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol><symbol id="dl" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol><symbol id="trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol></svg>
+<div class="deco" aria-hidden="true">
+<svg viewBox="0 0 24 24" style="top:5%;left:7%;width:38px;transform:rotate(-14deg)"><use href="#h"/></svg>
+<svg viewBox="0 0 24 24" style="top:15%;right:9%;width:22px;transform:rotate(12deg)"><use href="#h"/></svg>
+<svg viewBox="0 0 24 24" style="top:46%;left:-10px;width:56px;transform:rotate(-8deg)"><use href="#h"/></svg>
+<svg viewBox="0 0 24 24" style="top:62%;right:-8px;width:64px;transform:rotate(14deg)"><use href="#h"/></svg>
+<svg viewBox="0 0 24 24" style="bottom:6%;left:18%;width:26px;transform:rotate(8deg)"><use href="#h"/></svg>
+</div>
+<main class="wrap">
+  <header>
+    <h1>Kotak Menfess</h1>
+    <p class="lead">Pesan rahasia yang masuk, khusus dibaca admin.</p>
+  </header>
+
+  <section class="paper" id="login">
+    <span class="seal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg></span>
+    <div class="row pass">
+      <label for="key">Password</label>
+      <input id="key" type="password" autocomplete="current-password" placeholder="password admin">
+    </div>
+    <button class="btn" id="enter" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg><span>Buka pesan</span></button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="bar">
+      <p class="total" id="total"></p>
+      <button class="pill" id="refresh" type="button">Muat ulang</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Cari nama atau isi pesan" aria-label="Cari menfess">
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="list" id="wall"></div>
+    <button class="out" id="logout" type="button">Keluar</button>
+  </section>
+</main>
+
+<script>
+// ====== PENGATURAN ======
+// Isi dengan URL Web App yang sama seperti di index.html
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwiNE3FqI4za_envAYA4W8j2jxSK5d_KtjQc22Z1_rdrS5iLWcb86LD74RWTb7txVKo/exec";
+// ========================
+
+const $ = id => document.getElementById(id);
+const st = (t, c) => { $("status").textContent = t; $("status").className = c || ""; };
+let adminKey = "";
+let items = [];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const shown = q ? items.filter(m => (m.from + " " + m.to + " " + m.msg).toLowerCase().includes(q)) : items;
+  const wall = $("wall");
+  wall.replaceChildren();
+  $("total").textContent = q ? shown.length + " dari " + items.length + " pesan" : items.length + " pesan";
+  if (!shown.length) {
+    wall.append(el("div", "empty", items.length
+      ? "Tidak ada pesan yang cocok."
+      : "Belum ada menfess masuk. Bagikan link halaman kirim supaya pesan mulai berdatangan."));
+    return;
+  }
+  shown.forEach(m => {
+    const it = el("article", "item");
+    const who = el("div", "who");
+    who.append(el("span", "chip from", "Dari " + m.from), el("span", "chip to", "Untuk " + m.to));
+    const acts = el("div", "acts");
+    showActions(acts, m, it);
+    it.append(who, el("p", "msg", m.msg), el("div", "time", new Date(m.t).toLocaleString("id-ID")), acts);
+    wall.append(it);
+  });
+}
+
+let toastTimer;
+function note(text, cls) {
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "toast " + (cls || "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.textContent = ""; }, 4500);
+}
+
+function btn(cls, icon, text) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "act " + cls;
+  if (icon) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#' + icon + '"/></svg>';
+  b.append(el("span", "", text));
+  return b;
+}
+
+function showActions(box, m, it) {
+  const dl = btn("dl", "dl", "Unduh gambar");
+  dl.addEventListener("click", async () => {
+    dl.disabled = true;
+    try { await downloadImage(m); note("Gambar diunduh.", "ok"); }
+    catch (e) { note("Gagal membuat gambar. Coba lagi.", "err"); }
+    dl.disabled = false;
+  });
+  const del = btn("del", "trash", "Hapus");
+  del.addEventListener("click", () => showConfirm(box, m, it));
+  box.replaceChildren(dl, del);
+}
+
+function showConfirm(box, m, it) {
+  const yes = btn("sure", "", "Ya, hapus");
+  const no = btn("no", "", "Batal");
+  yes.addEventListener("click", () => removeItem(m, it));
+  no.addEventListener("click", () => showActions(box, m, it));
+  box.replaceChildren(el("span", "ask", "Hapus menfess ini?"), yes, no);
+  no.focus();
+}
+
+async function removeItem(m, it) {
+  it.style.opacity = ".5";
+  it.querySelectorAll("button").forEach(b => b.disabled = true);
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "delete", key: adminKey, id: m.id })
+    });
+    await load();
+    if (items.some(x => x.id === m.id)) note("Gagal menghapus. Pastikan Code.gs sudah di-deploy ulang.", "err");
+    else note("Menfess dihapus.", "ok");
+  } catch (e) {
+    it.style.opacity = "";
+    it.querySelectorAll("button").forEach(b => b.disabled = false);
+    note("Gagal menghapus. Coba lagi.", "err");
+  }
+}
+
+// ---------- Unduh gambar (canvas) ----------
+const HEART = new Path2D("M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z");
+const HAND = '"Caveat","Segoe Print","Comic Sans MS",cursive';
+
+function heart(ctx, cx, cy, size, color, alpha) {
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(size / 24, size / 24);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.fill(HEART);
+  ctx.restore();
+}
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function fit(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+  return text + "…";
+}
+
+function wrap(ctx, text, maxW) {
+  const out = [];
+  text.split("\n").forEach(par => {
+    if (!par.trim()) { out.push(""); return; }
+    let line = "";
+    par.trim().split(/\s+/).forEach(word => {
+      while (ctx.measureText(word).width > maxW) {
+        let i = word.length;
+        while (i > 1 && ctx.measureText(word.slice(0, i)).width > maxW) i--;
+        if (line) { out.push(line); line = ""; }
+        out.push(word.slice(0, i));
+        word = word.slice(i);
+      }
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width <= maxW) line = test;
+      else { out.push(line); line = word; }
+    });
+    if (line) out.push(line);
+  });
+  return out;
+}
+
+function drawCard(ctx, m) {
+  const W = 1080, H = 1350;
+  // latar
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#FFD6E6"); bg.addColorStop(1, "#FFB0CD");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  [[110, 90, 90, .5], [940, 150, 56, .45], [70, 640, 120, .4], [1010, 820, 140, .4], [250, 1270, 64, .5], [850, 1270, 80, .45]]
+    .forEach(h => heart(ctx, h[0], h[1], h[2], "#FFFFFF", h[3]));
+
+  // kertas
+  const px = 90, py = 170, pw = 900, ph = 1010;
+  ctx.save();
+  ctx.shadowColor = "rgba(196,35,97,.4)"; ctx.shadowBlur = 70; ctx.shadowOffsetY = 34;
+  rr(ctx, px, py, pw, ph, 56); ctx.fillStyle = "#FFFBFD"; ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.setLineDash([14, 12]); ctx.lineWidth = 4; ctx.strokeStyle = "#F6B5CE";
+  rr(ctx, px + 22, py + 22, pw - 44, ph - 44, 40); ctx.stroke();
+  ctx.restore();
+
+  // segel
+  ctx.beginPath(); ctx.arc(540, py, 88, 0, Math.PI * 2); ctx.fillStyle = "#FFFBFD"; ctx.fill();
+  const sg = ctx.createRadialGradient(515, py - 25, 6, 540, py, 78);
+  sg.addColorStop(0, "#FF7FAD"); sg.addColorStop(1, "#C42361");
+  ctx.beginPath(); ctx.arc(540, py, 76, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+  heart(ctx, 540, py + 2, 80, "#FFFFFF", 1);
+
+  const L = 150, R = 930;
+  ctx.textBaseline = "alphabetic";
+
+  // Untuk
+  ctx.font = "700 54px " + HAND; ctx.fillStyle = "#C42361";
+  ctx.fillText("Untuk", L, 340);
+  const tw = ctx.measureText("Untuk").width + 26;
+  ctx.font = "700 66px " + HAND; ctx.fillStyle = "#4B1632";
+  ctx.fillText(fit(ctx, m.to, R - L - tw), L + tw, 340);
+  ctx.strokeStyle = "#F8D3E1"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(L, 362); ctx.lineTo(R, 362); ctx.stroke();
+
+  // Pesan (kertas bergaris, ukuran huruf menyesuaikan)
+  const top = 420, areaH = 590;
+  let fs = 66, lines, lh;
+  for (; fs >= 32; fs -= 2) {
+    ctx.font = "500 " + fs + "px " + HAND;
+    lines = wrap(ctx, m.msg, R - L);
+    lh = fs * 1.38;
+    if (lines.length * lh <= areaH) break;
+  }
+  ctx.strokeStyle = "#F8D3E1"; ctx.lineWidth = 3;
+  for (let y = top + lh; y <= top + areaH + 1; y += lh) {
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke();
+  }
+  ctx.fillStyle = "#4B1632"; ctx.font = "500 " + fs + "px " + HAND;
+  lines.forEach((ln, i) => ctx.fillText(ln, L, top + (i + 1) * lh - lh * 0.24));
+
+  // Dari
+  ctx.font = "700 54px " + HAND; ctx.fillStyle = "#C42361";
+  ctx.fillText("Dari", L, 1110);
+  const fw = ctx.measureText("Dari").width + 26;
+  ctx.font = "700 66px " + HAND; ctx.fillStyle = "#4B1632";
+  ctx.fillText(fit(ctx, m.from, R - L - fw), L + fw, 1110);
+  ctx.strokeStyle = "#F8D3E1"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(L, 1132); ctx.lineTo(R, 1132); ctx.stroke();
+
+  // tanda
+  ctx.font = '400 46px "DM Serif Display",Georgia,serif';
+  ctx.fillStyle = "#B51E55"; ctx.textAlign = "center";
+  ctx.fillText("Menfess", 540, 1282);
+  ctx.textAlign = "left";
+}
+
+async function downloadImage(m) {
+  try {
+    await Promise.all([
+      document.fonts.load("700 54px Caveat"),
+      document.fonts.load("500 54px Caveat"),
+      document.fonts.load('400 46px "DM Serif Display"')
+    ]);
+  } catch (e) {}
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1350;
+  drawCard(c.getContext("2d"), m);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  if (!blob) throw new Error("gagal");
+  const url = URL.createObjectURL(blob);
+  const slug = m.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pesan";
+  const a = document.createElement("a");
+  a.href = url; a.download = "menfess-untuk-" + slug + ".png";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+async function load() {
+  const r = await fetch(SCRIPT_URL + "?key=" + encodeURIComponent(adminKey));
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "gagal");
+  items = j.data;
+  render();
+}
+
+$("enter").addEventListener("click", async () => {
+  if (!SCRIPT_URL) return st("SCRIPT_URL belum diisi.", "err");
+  adminKey = $("key").value;
+  if (!adminKey) return st("Masukkan password dulu.", "err");
+  const btn = $("enter");
+  btn.disabled = true;
+  st("Memeriksa...");
+  try {
+    await load();
+    $("login").hidden = true;
+    $("panel").hidden = false;
+    st("");
+  } catch (e) {
+    adminKey = "";
+    st(e.message === "unauthorized" ? "Password salah." : "Gagal memuat. Coba lagi.", "err");
+  }
+  btn.disabled = false;
+});
+
+$("refresh").addEventListener("click", () => load().catch(() => {
+  $("wall").replaceChildren(el("div", "empty", "Gagal memuat. Coba muat ulang lagi."));
+}));
+$("q").addEventListener("input", render);
+$("logout").addEventListener("click", () => {
+  adminKey = ""; items = [];
+  $("key").value = ""; $("q").value = "";
+  $("panel").hidden = true;
+  $("login").hidden = false;
+  $("wall").replaceChildren();
+});
+$("key").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
+</script>
+</body>
+</html>
