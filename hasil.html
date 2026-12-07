@@ -74,6 +74,7 @@ textarea:focus-visible{outline:2px solid rgba(232,64,127,.4);outline-offset:6px}
 .act.no{background:#FFE3ED;color:var(--rose-deep)}
 .act:disabled{opacity:.5;cursor:not-allowed}
 .ask{font-weight:800;font-size:.88rem;margin-right:2px}
+.live{margin:2px 0 0;font-size:.76rem;color:var(--mauve)}
 .toast{min-height:1.3em;margin:-6px 0 14px;text-align:center;font-size:.88rem;font-weight:700}
 .ok{color:#18794E}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -106,7 +107,7 @@ textarea:focus-visible{outline:2px solid rgba(232,64,127,.4);outline-offset:6px}
 
   <section id="panel" hidden>
     <div class="bar">
-      <p class="total" id="total"></p>
+      <div><p class="total" id="total"></p><p class="live" id="live"></p></div>
       <button class="pill" id="refresh" type="button">Muat ulang</button>
     </div>
     <input class="search" id="q" type="search" placeholder="Cari nama atau isi pesan" aria-label="Cari menfess">
@@ -361,13 +362,37 @@ async function downloadImage(m) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-async function load() {
+let sig = "", timer = null, busy = false;
+const EVERY = 15000; // muat ulang otomatis tiap 15 detik
+
+function stamp() {
+  $("live").textContent = "Diperbarui otomatis, terakhir " +
+    new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function load(auto) {
   const r = await fetch(SCRIPT_URL + "?key=" + encodeURIComponent(adminKey));
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "gagal");
+  const ns = j.data.map(x => x.id).join(",");
+  stamp();
+  if (auto && ns === sig) return; // tidak ada perubahan, tidak perlu menggambar ulang
   items = j.data;
+  sig = ns;
   render();
 }
+
+async function tick() {
+  // lewati jika tab tersembunyi, belum login, sedang memuat, atau sedang konfirmasi hapus
+  if (document.hidden || !adminKey || busy || document.querySelector(".ask")) return;
+  busy = true;
+  try { await load(true); } catch (e) {}
+  busy = false;
+}
+
+function startAuto() { stopAuto(); timer = setInterval(tick, EVERY); }
+function stopAuto() { if (timer) clearInterval(timer); timer = null; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
 $("enter").addEventListener("click", async () => {
   if (!SCRIPT_URL) return st("SCRIPT_URL belum diisi.", "err");
@@ -381,6 +406,7 @@ $("enter").addEventListener("click", async () => {
     $("login").hidden = true;
     $("panel").hidden = false;
     st("");
+    startAuto();
   } catch (e) {
     adminKey = "";
     st(e.message === "unauthorized" ? "Password salah." : "Gagal memuat. Coba lagi.", "err");
@@ -393,7 +419,8 @@ $("refresh").addEventListener("click", () => load().catch(() => {
 }));
 $("q").addEventListener("input", render);
 $("logout").addEventListener("click", () => {
-  adminKey = ""; items = [];
+  stopAuto();
+  adminKey = ""; items = []; sig = "";
   $("key").value = ""; $("q").value = "";
   $("panel").hidden = true;
   $("login").hidden = false;
